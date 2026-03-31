@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Code Vector Search Settings</title>
+    <link href="https://unpkg.com/@primer/css@^20.2.4/dist/primer.css" rel="stylesheet" />
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            color: #24292f;
+            background-color: #f6f8fa;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .settings-container {
+            background-color: #ffffff;
+            border-radius: 6px;
+            border: 1px solid #d0d7de;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        }
+
+        .header {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #d0d7de;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .note {
+            font-size: 12px;
+            color: #57606a;
+            margin-top: 4px;
+        }
+
+        .flash {
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .flash-success {
+            background-color: #dafbe1;
+            color: #116329;
+            border: 1px solid #2da44e;
+        }
+
+        .flash-error {
+            background-color: #ffebe9;
+            color: #cf222e;
+            border: 1px solid #cf222e;
+            display: none;
+        }
+
+        #debug-area {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            background-color: #f6f8fa;
+            display: none;
+        }
+
+        #hologres-test-result {
+            font-weight: 500;
+            display: inline-block;
+            min-height: 1.2em;
+        }
+
+        .connection-status {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-weight: 500;
+        }
+
+        * {
+            box-sizing: border-box;
+            text-rendering: optimizeLegibility;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 1rem;
+                min-width: 350px;
+                max-width: 400px;
+            }
+
+            .settings-container {
+                padding: 16px;
+            }
+
+            .header {
+                margin-bottom: 12px;
+                padding-bottom: 12px;
+            }
+
+            .form-group {
+                margin-bottom: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="settings-container">
+        <div class="header">
+            <h2>GitHub Code Vector Search Settings</h2>
+            <p class="color-fg-muted">Configure your GitHub API token, OpenAI API key, and Hologres connection to enable
+                repository indexing and vector search.</p>
+        </div>
+
+        <div id="save-success" class="flash flash-success">
+            Settings saved successfully!
+        </div>
+
+        <div id="save-error" class="flash flash-error">
+            Error saving settings. Check console for details.
+        </div>
+
+        <form id="settings-form">
+            <div class="form-group">
+                <label for="github-token" class="d-block mb-1">GitHub Personal Access Token</label>
+                <input type="password" id="github-token" class="form-control width-full"
+                    placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+
+                <p class="note">
+                    This token is used to access GitHub API for repository indexing.
+                    <br>Create a token with <code>repo</code> scope at
+                    <a href="https://github.com/settings/tokens" target="_blank">GitHub Developer Settings</a>.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="openai-token" class="d-block mb-1">OpenAI API Key</label>
+                <input type="password" id="openai-token" class="form-control width-full"
+                    placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                <p class="note">
+                    This key is used to generate embeddings via the OpenAI Embedding API.
+                    <br>You can create it in your <a href="https://platform.openai.com/account/api-keys"
+                        target="_blank">OpenAI dashboard</a>.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="openai-base-url" class="d-block mb-1">OpenAI Base URL</label>
+                <input type="text" id="openai-base-url" class="form-control width-full"
+                    placeholder="https://api.openai.com/v1">
+                <p class="note">
+                    Optional. Custom base URL for OpenAI API (e.g., for Azure OpenAI or compatible APIs).
+                    <br>Leave empty to use the default OpenAI API endpoint.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="embedding-model" class="d-block mb-1">Embedding Model</label>
+                <input type="text" id="embedding-model" class="form-control width-full"
+                    placeholder="text-embedding-3-small">
+                <p class="note">
+                    The embedding model to use for generating code embeddings.
+                    <br>Default: <code>text-embedding-3-small</code>. Other options:
+                    <code>text-embedding-3-large</code>, <code>text-embedding-ada-002</code>.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="embedding-batch-size" class="d-block mb-1">Embedding Batch Size</label>
+                <input type="number" id="embedding-batch-size" class="form-control" value="100" placeholder="100"
+                    min="1" max="2048">
+                <p class="note">
+                    Number of texts to process in each embedding API call (default: 100, max: 2048).
+                    <br>Larger batch sizes may improve throughput but require more memory.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <h3 class="h4 mb-2">Hologres Configuration</h3>
+                <p class="note mb-3">Configure your Hologres vector database connection for code indexing and search.
+                </p>
+
+                <label for="hologres-host" class="d-block mb-1">Hologres Host</label>
+                <input type="text" id="hologres-host" class="form-control width-full"
+                    placeholder="hgprecn-cn-xxxxx-cn-hangzhou.hologres.aliyuncs.com">
+                <p class="note">The host address of your Hologres instance</p>
+            </div>
+
+            <div class="form-group">
+                <label for="hologres-port" class="d-block mb-1">Hologres Port</label>
+                <input type="number" id="hologres-port" class="form-control" value="80" placeholder="80">
+                <p class="note">Port number for the Hologres instance (default: 80)</p>
+            </div>
+
+            <div class="form-group">
+                <label for="hologres-database" class="d-block mb-1">Hologres Database</label>
+                <input type="text" id="hologres-database" class="form-control width-full" placeholder="my_database">
+                <p class="note">Database name in Hologres</p>
+            </div>
+
+            <div class="form-group">
+                <label for="hologres-user" class="d-block mb-1">Hologres User</label>
+                <input type="text" id="hologres-user" class="form-control width-full" placeholder="Access Key ID">
+                <p class="note">Access Key ID for Hologres authentication</p>
+            </div>
+
+            <div class="form-group">
+                <label for="hologres-password" class="d-block mb-1">Hologres Password</label>
+                <input type="password" id="hologres-password" class="form-control width-full"
+                    placeholder="Access Key Secret">
+                <p class="note">Access Key Secret for Hologres authentication</p>
+            </div>
+
+            <div class="form-group">
+                <label for="proxy-endpoint" class="d-block mb-1">Proxy Endpoint</label>
+                <input type="text" id="proxy-endpoint" class="form-control width-full"
+                    placeholder="http://localhost:3000">
+                <p class="note">
+                    REST proxy endpoint for Hologres connection. Chrome extensions cannot connect to databases directly.
+                    <br>Run <code>pnpm --filter chrome-extension proxy</code> to start the local proxy server.
+                </p>
+            </div>
+
+            <div class="form-actions">
+                <button id="save" class="btn btn-primary">Save Settings</button>
+                <button id="test-hologres" class="btn btn-outline ml-2" type="button">Test Hologres Connection</button>
+                <button id="toggle-debug" class="btn ml-2" type="button">Show Debug Info</button>
+                <span id="hologres-test-result" class="ml-2 text-small connection-status"></span>
+            </div>
+        </form>
+
+        <div id="debug-area">
+            <h3>Debug Information</h3>
+            <div id="debug-content"></div>
+        </div>
+    </div>
+    <script src="options.js"></script>
+</body>
+
+</html>
