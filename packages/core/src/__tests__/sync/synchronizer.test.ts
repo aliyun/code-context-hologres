@@ -451,10 +451,55 @@ describe('FileSynchronizer', () => {
             consoleSpy.mockRestore();
         });
 
-        it.skip('should handle file hashing errors gracefully', async () => {
-            // TODO: This test requires complex mock setup for hashFile error handling
-            // The hashFile method calls fs.stat then fs.readFile, and the mock chain
-            // needs to handle both snapshot reading and file hashing separately
+        it('should handle file hashing errors gracefully', async () => {
+            // Clear all mocks first
+            jest.clearAllMocks();
+            (os.homedir as jest.Mock).mockReturnValue(mockHomeDir);
+            
+            // Track readFile calls to differentiate snapshot loading vs file hashing
+            // IMPORTANT: Snapshot must return ENOENT to trigger generateFileHashes()
+            // If snapshot exists, loadSnapshot() won't call generateFileHashes()
+            (fs.readFile as jest.Mock).mockImplementation((filePath: string) => {
+                // Snapshot path is ~/.context/merkle/<hash>.json - return ENOENT to trigger scan
+                if (filePath.includes('.context/merkle') && filePath.endsWith('.json')) {
+                    return Promise.reject({ code: 'ENOENT' });
+                }
+                // For actual file reading during hashing, always fail
+                return Promise.reject(new Error('Cannot read file for hashing'));
+            });
+            
+            // Return one file that will fail to hash
+            (fs.readdir as jest.Mock).mockResolvedValue([
+                { name: 'problematic.ts', isDirectory: () => false, isFile: () => true }
+            ]);
+            
+            // fs.stat is called twice: once in generateFileHashes, once in hashFile
+            (fs.stat as jest.Mock).mockResolvedValue({
+                isDirectory: () => false,
+                isFile: () => true
+            });
+            
+            (fs.mkdir as jest.Mock).mockResolvedValue(undefined);
+            (fs.writeFile as jest.Mock).mockResolvedValue(undefined);
+            
+            const sync = new FileSynchronizer(mockRootDir);
+            const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+            const warnSpy = jest.spyOn(console, 'warn').mockImplementation();
+            
+            // Should not throw - errors during hashing should be handled gracefully
+            await expect(sync.initialize()).resolves.not.toThrow();
+            
+            // The problematic file should not be in the hash map
+            expect(sync.getFileHash('problematic.ts')).toBeUndefined();
+            
+            // Should have logged a warning about the hash failure
+            // console.warn is called with a single formatted string
+            expect(warnSpy).toHaveBeenCalledWith(
+                expect.stringContaining('[Synchronizer] Cannot hash file')
+            );
+            
+            consoleSpy.mockRestore();
+            warnSpy.mockRestore();
         });
 
         it('should skip hidden files and directories', async () => {

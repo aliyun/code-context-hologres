@@ -36,6 +36,8 @@ describeIf('HologresVectorDatabase Integration Tests', () => {
         for (const name of collectionsToCleanup) {
             await cleanupTestCollection(db, name);
         }
+        // Close database connection pool to allow Jest to exit gracefully
+        await db.close();
     });
 
     // ─────────────────────────────────────────────────────────────────────────

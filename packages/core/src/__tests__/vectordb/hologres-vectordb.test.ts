@@ -585,10 +585,63 @@ describe('HologresVectorDatabase', () => {
             consoleSpy.mockRestore();
         });
 
-        it.skip('should handle fulltext search failure gracefully', async () => {
-            // This test needs to be fixed - the mock chain doesn't work correctly
-            // with Promise.all in hybridSearch
-            // TODO: Revisit this test when we refactor the mock setup
+        it('should handle fulltext search failure gracefully', async () => {
+            // Setup: ensureMetaTable, then text search fails (but caught by .catch), then vector search succeeds
+            // Note: In the code, textSearchPromise is created BEFORE Promise.all,
+            // so the order is: ensureMetaTable -> text search -> vector search
+            let queryCallCount = 0;
+            mockPoolQuery.mockImplementation(() => {
+                queryCallCount++;
+                // First call: ensureMetaTable
+                if (queryCallCount === 1) {
+                    return Promise.resolve({ rows: [], rowCount: 0 });
+                }
+                // Second call: text search - fails (but will be caught by .catch in the code)
+                if (queryCallCount === 2) {
+                    return Promise.reject(new Error('Fulltext search failed'));
+                }
+                // Third call: vector search - succeeds
+                return Promise.resolve({ 
+                    rows: [{
+                        id: 'doc1',
+                        content: 'test content',
+                        relativePath: '/test.ts',
+                        startLine: 1,
+                        endLine: 10,
+                        fileExtension: '.ts',
+                        metadata: '{}',
+                        score: 0.9
+                    }], 
+                    rowCount: 1 
+                });
+            });
+            
+            const config = createConfig();
+            const db = new HologresVectorDatabase(config);
+            
+            await new Promise(resolve => setTimeout(resolve, 100));
+            const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+            const warnSpy = jest.spyOn(console, 'warn').mockImplementation();
+            
+            // hybridSearch should handle the error gracefully and return results from vector search
+            const result = await db.hybridSearch('test_collection', [
+                { data: [0.1, 0.2, 0.3], anns_field: 'vector', param: {}, limit: 10 },
+                { data: 'search query', anns_field: 'sparse_vector', param: {}, limit: 10 }
+            ], { limit: 10 });
+            
+            // Should still return results from the successful vector search
+            expect(result).toBeDefined();
+            expect(Array.isArray(result)).toBe(true);
+            expect(result.length).toBe(1); // Only vector search results
+            
+            // Should have logged a warning about the fulltext search failure
+            expect(warnSpy).toHaveBeenCalledWith(
+                expect.stringContaining('[HologresDB] Full-text search failed'),
+                expect.any(Error)
+            );
+            
+            consoleSpy.mockRestore();
+            warnSpy.mockRestore();
         });
     });
 

@@ -73,6 +73,9 @@ describeIf('Context Integration Tests', () => {
             fs.rmSync(tmpDir, { recursive: true, force: true });
             console.log(`[IntegrationTest] Cleaned up test codebase at: ${tmpDir}`);
         }
+
+        // Close database connection pool to allow Jest to exit gracefully
+        await db.close();
     });
 
     /**

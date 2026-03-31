@@ -106,6 +106,19 @@ export class HologresVectorDatabase implements VectorDatabase {
     }
 
     /**
+     * Close the database connection pool.
+     * Should be called when the database instance is no longer needed.
+     */
+    async close(): Promise<void> {
+        if (this.pool) {
+            console.log('[HologresDB] Closing connection pool...');
+            await this.pool.end();
+            this.pool = null;
+            console.log('[HologresDB] Connection pool closed');
+        }
+    }
+
+    /**
      * Create the metadata registry table if it doesn't exist.
      */
     private async ensureMetaTable(): Promise<void> {

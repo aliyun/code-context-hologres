@@ -74,6 +74,9 @@ describeIf('MCP Tools Integration Tests', () => {
         if (tmpDir && fs.existsSync(tmpDir)) {
             fs.rmSync(tmpDir, { recursive: true, force: true });
         }
+
+        // Close database connection pool to allow Jest to exit gracefully
+        await db.close();
     });
 
     function createMcpTestFiles(baseDir: string): void {
