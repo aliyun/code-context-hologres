@@ -1,6 +1,6 @@
 {
     "name": "code-context-mcp-hologres",
-    "version": "0.1.8",
+    "version": "0.1.9",
     "description": "Model Context Protocol integration for Code Context Hologres",
     "type": "module",
     "main": "dist/index.js",
@@ -18,7 +18,7 @@
         "prepublishOnly": "pnpm build"
     },
     "dependencies": {
-        "code-context-core-hologres": "^0.1.8",
+        "code-context-core-hologres": "^0.1.9",
         "@modelcontextprotocol/sdk": "^1.12.1",
         "zod": "^3.25.55"
     },

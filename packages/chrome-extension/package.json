@@ -1,6 +1,6 @@
 {
     "name": "code-context-hologres-chrome-extension",
-    "version": "0.1.4",
+    "version": "0.1.9",
     "description": "Claude Context Chrome extension for web-based code indexing",
     "private": true,
     "scripts": {

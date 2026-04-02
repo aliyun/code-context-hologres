@@ -1,6 +1,6 @@
 {
     "name": "code-context-core-hologres",
-    "version": "0.1.8",
+    "version": "0.1.9",
     "description": "Core indexing engine for Code Context Hologres",
     "main": "dist/index.js",
     "types": "dist/index.d.ts",

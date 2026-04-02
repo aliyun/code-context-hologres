@@ -64,7 +64,9 @@ Copy your key and use it in the configuration examples below as `your-openai-api
 
 Use the command line interface to add the Code Context MCP server:
 
-In Claude Code
+##### Claude Code
+
+Use OpenAI Embedding Model
 
 ```bash
 claude mcp add code-context-hologres \
@@ -77,7 +79,42 @@ claude mcp add code-context-hologres \
   -- npx code-context-mcp-hologres@latest
 ```
 
-In Qwen Code use DashScope (阿里云百炼) Embedding Model
+Use DashScope Embedding Model
+
+```bash
+claude mcp add code-context-hologres \
+    -e EMBEDDING_PROVIDER=DashScope \
+    -e DASHSCOPE_API_KEY=sk-your-dashscope-api-key \
+    -e EMBEDDING_MODEL=text-embedding-v4 \
+    -e EMBEDDING_BATCH_SIZE=10 \
+    -e HOLOGRES_HOST=your-hologres-instance.hologres.aliyuncs.com \
+    -e HOLOGRES_PORT=80 \
+    -e HOLOGRES_DATABASE=your-database-name \
+    -e HOLOGRES_USER=your-access-id \
+    -e HOLOGRES_PASSWORD=your-access-secret \
+  -- npx code-context-mcp-hologres@latest
+```
+##### Qwen Code
+
+Use OpenAI Embedding Model
+
+```bash
+qwen mcp add \
+    -t stdio \
+    -e OPENAI_API_KEY=sk-your-openai-api-key \
+    -e HOLOGRES_HOST=your-hologres-instance.hologres.aliyuncs.com \
+    -e HOLOGRES_PORT=80 \
+    -e HOLOGRES_DATABASE=your-database-name \
+    -e HOLOGRES_USER=your-access-id \
+    -e HOLOGRES_PASSWORD=your-access-secret \
+    code-context-hologres \
+    npx \
+    -y \
+    code-context-mcp-hologres@latest
+```
+
+Use DashScope Embedding Model
+
 ```bash
 qwen mcp add \
     -t stdio \
@@ -87,7 +124,7 @@ qwen mcp add \
     -e EMBEDDING_BATCH_SIZE=10 \
     -e HOLOGRES_HOST=your-hologres-instance.hologres.aliyuncs.com \
     -e HOLOGRES_PORT=80 \
-    -e HOLOGRES_DATABASE=our-database-name \
+    -e HOLOGRES_DATABASE=your-database-name \
     -e HOLOGRES_USER=your-access-id \
     -e HOLOGRES_PASSWORD=your-access-secret \
     code-context-hologres \
