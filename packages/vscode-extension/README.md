@@ -12,7 +12,7 @@ A code indexing and semantic search VSCode extension powered by [Code Context](h
 - 🔍 **Semantic Search**: Intelligent code search based on semantic understanding, not just keyword matching
 - 📁 **Codebase Indexing**: Automatically index entire codebase and build semantic vector database
 - 🎯 **Context Search**: Search related code by selecting code snippets
-- 🔧 **Multi-platform Support**: Support for OpenAI, VoyageAI, Gemini, and Ollama as embedding providers
+- 🔧 **Multi-platform Support**: Support for OpenAI, VoyageAI, Gemini, Ollama, and DashScope as embedding providers
 - 💾 **Vector Storage**: Integrated with Hologres vector database for efficient storage and retrieval
 
 ## Requirements
@@ -43,6 +43,11 @@ Configure your embedding provider to convert code into semantic vectors.
 - `Custom API endpoint URL`: Optional custom endpoint (defaults to `https://api.openai.com/v1`)
 
 **Other Supported Providers:**
+- **DashScope (阿里云百炼)**: Alibaba Cloud's high-performance embedding models with text-embedding-v4 as the latest version
+  - `Embedding Provider`: Select "DashScope" from the dropdown
+  - `Model name`: Choose the embedding model (e.g., `text-embedding-v4`, `text-embedding-v3`)
+  - `DashScope API Key`: Your DashScope API key for authentication
+  - `Custom API endpoint URL`: Optional custom endpoint (defaults to `https://dashscope.aliyuncs.com/compatible-mode/v1`)
 - **Gemini**: Google's state-of-the-art embedding model with Matryoshka representation learning
 - **VoyageAI**: Alternative embedding provider with competitive performance  
 - **Ollama**: For local embedding models
@@ -94,10 +99,10 @@ HOLOGRES_PASSWORD=your-access-key-secret
 
 ## Configuration
 
-- `semanticCodeSearch.embeddingProvider.provider` - Embedding provider (OpenAI/VoyageAI/Gemini/Ollama)
+- `semanticCodeSearch.embeddingProvider.provider` - Embedding provider (OpenAI/VoyageAI/Gemini/Ollama/DashScope)
 - `semanticCodeSearch.embeddingProvider.model` - Embedding model to use
 - `semanticCodeSearch.embeddingProvider.apiKey` - API key for embedding provider
-- `semanticCodeSearch.embeddingProvider.baseURL` - Custom API endpoint URL (optional, for OpenAI and Gemini)
+- `semanticCodeSearch.embeddingProvider.baseURL` - Custom API endpoint URL (optional, for OpenAI, Gemini, and DashScope)
 - `semanticCodeSearch.embeddingProvider.outputDimensionality` - Output dimension for Gemini (supports 3072, 1536, 768, 256)
 - `semanticCodeSearch.hologres.host` - Hologres server host address
 - `semanticCodeSearch.hologres.port` - Hologres server port (default: 80)

@@ -71,7 +71,7 @@ HOLOGRES_PASSWORD=your-access-secret
 | Variable | Description | Example |
 |----------|-------------|---------|
 | `OPENAI_API_KEY` | OpenAI API Key | `sk-...` |
-| `EMBEDDING_PROVIDER` | Embedding service provider | `OpenAI`, `VoyageAI`, `Gemini`, `Ollama` |
+| `EMBEDDING_PROVIDER` | Embedding service provider | `OpenAI`, `VoyageAI`, `Gemini`, `Ollama`, `DashScope` |
 | `EMBEDDING_MODEL` | Embedding model name | `text-embedding-3-small` |
 
 #### Required Variables (Hologres)

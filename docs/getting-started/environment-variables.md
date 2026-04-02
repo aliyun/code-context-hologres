@@ -41,6 +41,8 @@ Code Context supports a global configuration file at `~/.context/.env` to simpli
 > - Gemini Models: See `getSupportedModels` in [`gemini-embedding.ts`](https://github.com/aliyun/code-context-hologres/blob/master/packages/core/src/embedding/gemini-embedding.ts) for the full list of supported models.
 > 
 > - Ollama Models: Depends on the model you install locally.
+> 
+> - DashScope Models: See `getSupportedModels` in [`dashscope-embedding.ts`](https://github.com/aliyun/code-context-hologres/blob/master/packages/core/src/embedding/dashscope-embedding.ts) for the full list of supported models.
 
 > **📖 For detailed provider-specific configuration examples and setup instructions, see the [MCP Configuration Guide](../../packages/mcp/README.md#embedding-provider-configuration).**
 
