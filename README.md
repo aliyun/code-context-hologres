@@ -77,13 +77,12 @@ claude mcp add code-context-hologres \
   -- npx code-context-mcp-hologres@latest
 ```
 
-In Qwen Code use Dashscope Embedding Model
+In Qwen Code use DashScope (阿里云百炼) Embedding Model
 ```bash
 qwen mcp add \
     -t stdio \
-    -e EMBEDDING_PROVIDER=OpenAI \
-    -e OPENAI_API_KEY=sk-your-dashscope-api-key \
-    -e OPENAI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1 \
+    -e EMBEDDING_PROVIDER=DashScope \
+    -e DASHSCOPE_API_KEY=sk-your-dashscope-api-key \
     -e EMBEDDING_MODEL=text-embedding-v4 \
     -e EMBEDDING_BATCH_SIZE=10 \
     -e HOLOGRES_HOST=your-hologres-instance.hologres.aliyuncs.com \
