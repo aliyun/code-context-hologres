@@ -57,6 +57,7 @@
         "directory": "packages/core"
     },
     "license": "MIT",
+    "author": "Alibaba Cloud Hologres",
     "publishConfig": {
         "access": "public"
     }

@@ -51,7 +51,7 @@
     "license": "MIT",
     "main": "content.js",
     "keywords": [],
-    "author": "",
+    "author": "Alibaba Cloud Hologres",
     "bugs": {
         "url": "https://github.com/aliyun/claude-context-hologres/issues"
     },

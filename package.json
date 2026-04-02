@@ -47,5 +47,5 @@
         "url": "https://github.com/aliyun/claude-context-hologres.git"
     },
     "license": "MIT",
-    "author": "Cheney Zhang <277584121@qq.com>"
+    "author": "Alibaba Cloud Hologres"
 }

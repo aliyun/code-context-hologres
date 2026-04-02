@@ -37,6 +37,7 @@
         "directory": "packages/mcp"
     },
     "license": "MIT",
+    "author": "Alibaba Cloud Hologres",
     "publishConfig": {
         "access": "public"
     }

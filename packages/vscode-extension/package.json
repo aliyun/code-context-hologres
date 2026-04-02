@@ -210,5 +210,6 @@
         "url": "https://github.com/aliyun/claude-context-hologres.git",
         "directory": "packages/vscode-extension"
     },
-    "license": "MIT"
+    "license": "MIT",
+    "author": "Alibaba Cloud Hologres"
 }
