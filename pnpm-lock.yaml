@@ -246,8 +246,8 @@ importers:
         specifier: ^1.12.1
         version: 1.27.1(@cfworker/json-schema@4.1.1)(zod@3.25.76)
       code-context-core-hologres:
-        specifier: workspace:*
-        version: link:../core
+        specifier: ^0.1.8
+        version: 0.1.8(@langchain/core@0.3.80(openai@5.23.2(ws@8.20.0)(zod@3.25.76)))(@modelcontextprotocol/sdk@1.27.1(@cfworker/json-schema@4.1.1)(zod@3.25.76))(cheerio@1.2.0)(handlebars@4.7.8)(ws@8.20.0)(zod@3.25.76)
       zod:
         specifier: ^3.25.55
         version: 3.25.76
@@ -1809,6 +1809,9 @@ packages:
   cockatiel@3.2.1:
     resolution: {integrity: sha512-gfrHV6ZPkquExvMh9IOkKsBzNDk6sDuZ6DdBGUBkvFnTCqCxzpuq48RySgP0AnaqQkw2zynOFj9yly6T1Q2G5Q==}
     engines: {node: '>=16'}
+
+  code-context-core-hologres@0.1.8:
+    resolution: {integrity: sha512-gjx/MzFDJj6MvdvtxTYReBM+I1/P8Nf8/kgm/wvvrgucIbIE3amAcWUFyIIzp7zxyxjhm4FNWhgQJZzCaCH3BA==}
 
   collect-v8-coverage@1.0.3:
     resolution: {integrity: sha512-1L5aqIkwPfiodaMgQunkF1zRhNqifHBmtbbbxcr6yVxxBnliw4TDOW6NxpO8DJLgJ16OT+Y4ztZqP6p/FtXnAw==}
@@ -4551,6 +4554,11 @@ packages:
     peerDependencies:
       zod: ^3.25 || ^4
 
+  zod-to-json-schema@3.25.2:
+    resolution: {integrity: sha512-O/PgfnpT1xKSDeQYSCfRI5Gy3hPf91mKVDuYLUHZJMiDFptvP41MSnWofm8dnCm0256ZNfZIM7DSzuSMAFnjHA==}
+    peerDependencies:
+      zod: ^3.25.28 || ^4
+
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
@@ -5241,7 +5249,7 @@ snapshots:
       p-retry: 4.6.2
       uuid: 10.0.0
       zod: 3.25.76
-      zod-to-json-schema: 3.25.1(zod@3.25.76)
+      zod-to-json-schema: 3.25.2(zod@3.25.76)
     transitivePeerDependencies:
       - '@opentelemetry/api'
       - '@opentelemetry/exporter-trace-otlp-proto'
@@ -6356,6 +6364,60 @@ snapshots:
   co@4.6.0: {}
 
   cockatiel@3.2.1: {}
+
+  code-context-core-hologres@0.1.8(@langchain/core@0.3.80(openai@5.23.2(ws@8.20.0)(zod@3.25.76)))(@modelcontextprotocol/sdk@1.27.1(@cfworker/json-schema@4.1.1)(zod@3.25.76))(cheerio@1.2.0)(handlebars@4.7.8)(ws@8.20.0)(zod@3.25.76):
+    dependencies:
+      '@google/genai': 1.46.0(@modelcontextprotocol/sdk@1.27.1(@cfworker/json-schema@4.1.1)(zod@3.25.76))
+      faiss-node: 0.5.1
+      fs-extra: 11.3.4
+      glob: 10.5.0
+      langchain: 0.3.37(@langchain/core@0.3.80(openai@5.23.2(ws@8.20.0)(zod@3.25.76)))(cheerio@1.2.0)(handlebars@4.7.8)(openai@5.23.2(ws@8.20.0)(zod@3.25.76))(ws@8.20.0)
+      ollama: 0.5.18
+      openai: 5.23.2(ws@8.20.0)(zod@3.25.76)
+      pg: 8.20.0
+      tree-sitter: 0.21.1
+      tree-sitter-c-sharp: 0.21.3(tree-sitter@0.21.1)
+      tree-sitter-cpp: 0.22.3(tree-sitter@0.21.1)
+      tree-sitter-go: 0.21.2(tree-sitter@0.21.1)
+      tree-sitter-java: 0.21.0(tree-sitter@0.21.1)
+      tree-sitter-javascript: 0.21.4(tree-sitter@0.21.1)
+      tree-sitter-python: 0.21.0(tree-sitter@0.21.1)
+      tree-sitter-rust: 0.21.0(tree-sitter@0.21.1)
+      tree-sitter-scala: 0.24.0(tree-sitter@0.21.1)
+      tree-sitter-typescript: 0.21.2(tree-sitter@0.21.1)
+      typescript: 5.9.3
+      voyageai: 0.0.4
+    transitivePeerDependencies:
+      - '@langchain/anthropic'
+      - '@langchain/aws'
+      - '@langchain/cerebras'
+      - '@langchain/cohere'
+      - '@langchain/core'
+      - '@langchain/deepseek'
+      - '@langchain/google-genai'
+      - '@langchain/google-vertexai'
+      - '@langchain/google-vertexai-web'
+      - '@langchain/groq'
+      - '@langchain/mistralai'
+      - '@langchain/ollama'
+      - '@langchain/xai'
+      - '@modelcontextprotocol/sdk'
+      - '@opentelemetry/api'
+      - '@opentelemetry/exporter-trace-otlp-proto'
+      - '@opentelemetry/sdk-trace-base'
+      - axios
+      - bufferutil
+      - cheerio
+      - encoding
+      - handlebars
+      - peggy
+      - pg-native
+      - supports-color
+      - tree_sitter
+      - typeorm
+      - utf-8-validate
+      - ws
+      - zod
 
   collect-v8-coverage@1.0.3: {}
 
@@ -9352,6 +9414,10 @@ snapshots:
   yocto-queue@0.1.0: {}
 
   zod-to-json-schema@3.25.1(zod@3.25.76):
+    dependencies:
+      zod: 3.25.76
+
+  zod-to-json-schema@3.25.2(zod@3.25.76):
     dependencies:
       zod: 3.25.76
 

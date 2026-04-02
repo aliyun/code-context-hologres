@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { OpenAIEmbedding, OpenAIEmbeddingConfig, VoyageAIEmbedding, VoyageAIEmbeddingConfig, OllamaEmbedding, OllamaEmbeddingConfig, GeminiEmbedding, GeminiEmbeddingConfig, HologresConfig, SplitterType, SplitterConfig, AstCodeSplitter, LangChainCodeSplitter } from 'code-context-core-hologres';
+import { OpenAIEmbedding, OpenAIEmbeddingConfig, VoyageAIEmbedding, VoyageAIEmbeddingConfig, OllamaEmbedding, OllamaEmbeddingConfig, GeminiEmbedding, GeminiEmbeddingConfig, DashScopeEmbedding, DashScopeEmbeddingConfig, HologresConfig, SplitterType, SplitterConfig, AstCodeSplitter, LangChainCodeSplitter } from 'code-context-core-hologres';
 
 // Simplified Hologres configuration interface for frontend
 export interface HologresWebConfig {
@@ -22,6 +22,9 @@ export type EmbeddingProviderConfig = {
 } | {
     provider: 'Gemini';
     config: GeminiEmbeddingConfig;
+} | {
+    provider: 'DashScope';
+    config: DashScopeEmbeddingConfig;
 };
 
 export type SplitterProviderConfig = {
@@ -105,6 +108,20 @@ const EMBEDDING_PROVIDERS = {
         ] as FieldDefinition[],
         defaultConfig: {
             model: 'gemini-embedding-001'
+        }
+    },
+    'DashScope': {
+        name: 'DashScope',
+        class: DashScopeEmbedding,
+        requiredFields: [
+            { name: 'model', type: 'string', description: 'Model name to use', inputType: 'select-with-custom', required: true },
+            { name: 'apiKey', type: 'string', description: 'DashScope API Key (阿里云百炼)', inputType: 'password', required: true }
+        ] as FieldDefinition[],
+        optionalFields: [
+            { name: 'baseURL', type: 'string', description: 'Custom API endpoint URL (optional)', inputType: 'url', placeholder: 'https://dashscope.aliyuncs.com/compatible-mode/v1' }
+        ] as FieldDefinition[],
+        defaultConfig: {
+            model: 'text-embedding-v4'
         }
     }
 } as const;
@@ -208,7 +225,7 @@ export class ConfigManager {
         if (!configObject) return undefined;
 
         return {
-            provider: provider as 'OpenAI' | 'VoyageAI' | 'Ollama' | 'Gemini',
+            provider: provider as 'OpenAI' | 'VoyageAI' | 'Ollama' | 'Gemini' | 'DashScope',
             config: configObject
         };
     }

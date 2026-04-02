@@ -28,7 +28,7 @@ pnpm dev:core
 ## Project Structure
 
 - `src/context.ts` - Main Code Context class
-- `src/embedding/` - Embedding providers (OpenAI, VoyageAI, Gemini, Ollama)
+- `src/embedding/` - Embedding providers (OpenAI, VoyageAI, Gemini, Ollama, DashScope)
 - `src/vectordb/` - Vector database implementations (Hologres)
 - `src/splitter/` - Code splitting logic
 - `src/types.ts` - TypeScript type definitions

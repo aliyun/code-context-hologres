@@ -64,7 +64,9 @@ Copy your key and use it in the configuration examples below as `your-openai-api
 
 Use the command line interface to add the Code Context MCP server:
 
-In Claude Code
+##### Claude Code
+
+Use OpenAI Embedding Model
 
 ```bash
 claude mcp add code-context-hologres \
@@ -77,18 +79,52 @@ claude mcp add code-context-hologres \
   -- npx code-context-mcp-hologres@latest
 ```
 
-In Qwen Code use Dashscope Embedding Model
+Use DashScope Embedding Model
+
 ```bash
-qwen mcp add \
-    -t stdio \
-    -e EMBEDDING_PROVIDER=OpenAI \
-    -e OPENAI_API_KEY=sk-your-dashscope-api-key \
-    -e OPENAI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1 \
+claude mcp add code-context-hologres \
+    -e EMBEDDING_PROVIDER=DashScope \
+    -e DASHSCOPE_API_KEY=sk-your-dashscope-api-key \
     -e EMBEDDING_MODEL=text-embedding-v4 \
     -e EMBEDDING_BATCH_SIZE=10 \
     -e HOLOGRES_HOST=your-hologres-instance.hologres.aliyuncs.com \
     -e HOLOGRES_PORT=80 \
-    -e HOLOGRES_DATABASE=our-database-name \
+    -e HOLOGRES_DATABASE=your-database-name \
+    -e HOLOGRES_USER=your-access-id \
+    -e HOLOGRES_PASSWORD=your-access-secret \
+  -- npx code-context-mcp-hologres@latest
+```
+##### Qwen Code
+
+Use OpenAI Embedding Model
+
+```bash
+qwen mcp add \
+    -t stdio \
+    -e OPENAI_API_KEY=sk-your-openai-api-key \
+    -e HOLOGRES_HOST=your-hologres-instance.hologres.aliyuncs.com \
+    -e HOLOGRES_PORT=80 \
+    -e HOLOGRES_DATABASE=your-database-name \
+    -e HOLOGRES_USER=your-access-id \
+    -e HOLOGRES_PASSWORD=your-access-secret \
+    code-context-hologres \
+    npx \
+    -y \
+    code-context-mcp-hologres@latest
+```
+
+Use DashScope Embedding Model
+
+```bash
+qwen mcp add \
+    -t stdio \
+    -e EMBEDDING_PROVIDER=DashScope \
+    -e DASHSCOPE_API_KEY=sk-your-dashscope-api-key \
+    -e EMBEDDING_MODEL=text-embedding-v4 \
+    -e EMBEDDING_BATCH_SIZE=10 \
+    -e HOLOGRES_HOST=your-hologres-instance.hologres.aliyuncs.com \
+    -e HOLOGRES_PORT=80 \
+    -e HOLOGRES_DATABASE=your-database-name \
     -e HOLOGRES_USER=your-access-id \
     -e HOLOGRES_PASSWORD=your-access-secret \
     code-context-hologres \
@@ -544,6 +580,31 @@ npx code-context-mcp-hologres@latest
 
 For more detailed MCP environment variable configuration, see our [Environment Variables Guide](docs/getting-started/environment-variables.md).
 
+### Using DashScope (阿里云百炼) Embedding Models
+
+Code Context Hologres now supports Alibaba Cloud's DashScope embedding models. To use DashScope:
+
+**Required Environment Variables:**
+```bash
+EMBEDDING_PROVIDER=DashScope
+DASHSCOPE_API_KEY=sk-your-dashscope-api-key
+EMBEDDING_MODEL=text-embedding-v4
+```
+
+**Optional Environment Variables:**
+```bash
+DASHSCOPE_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+EMBEDDING_BATCH_SIZE=10
+```
+
+**Available DashScope Models:**
+- `text-embedding-v4` - Latest and recommended model (1024 dimensions, batch size: 10)
+- `text-embedding-v3` - Supports multiple dimensions (1024/768/512)
+- `text-embedding-v2` - Legacy model (1536 dimensions)
+- `text-embedding-v1` - Legacy model (1536 dimensions)
+
+For more details on DashScope models and API usage, see the [DashScope Documentation](https://help.aliyun.com/zh/model-studio/).
+
 ### Using Different Embedding Models
 
 To configure custom embedding models (e.g., `text-embedding-3-large` for OpenAI, `voyage-code-3` for VoyageAI), see the [MCP Configuration Examples](packages/mcp/README.md#embedding-provider-configuration) for detailed setup instructions for each provider.
@@ -606,7 +667,7 @@ Code Context Hologres is a monorepo containing three main packages:
 
 ### Supported Technologies
 
-- **Embedding Providers**: [OpenAI](https://openai.com), [VoyageAI](https://voyageai.com), [Ollama](https://ollama.ai), [Gemini](https://gemini.google.com)
+- **Embedding Providers**: [OpenAI](https://openai.com), [VoyageAI](https://voyageai.com), [Ollama](https://ollama.ai), [Gemini](https://gemini.google.com), [DashScope (阿里云百炼)](https://help.aliyun.com/zh/model-studio/)
 - **Vector Databases**: [Hologres](https://www.alibabacloud.com/product/hologres) (PostgreSQL-compatible real-time data warehouse with vector support)
 - **Code Splitters**: AST-based splitter (with automatic fallback), LangChain character-based splitter
 - **Languages**: TypeScript, JavaScript, Python, Java, C++, C#, Go, Rust, PHP, Ruby, Swift, Kotlin, Scala, Markdown

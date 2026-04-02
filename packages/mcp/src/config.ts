@@ -4,7 +4,7 @@ export interface ContextMcpConfig {
     name: string;
     version: string;
     // Embedding provider configuration
-    embeddingProvider: 'OpenAI' | 'VoyageAI' | 'Gemini' | 'Ollama';
+    embeddingProvider: 'OpenAI' | 'VoyageAI' | 'Gemini' | 'Ollama' | 'DashScope';
     embeddingModel: string;
     // Provider-specific API keys
     openaiApiKey?: string;
@@ -15,6 +15,9 @@ export interface ContextMcpConfig {
     // Ollama configuration
     ollamaModel?: string;
     ollamaHost?: string;
+    // DashScope configuration
+    dashscopeApiKey?: string;
+    dashscopeBaseUrl?: string;
     // Hologres configuration
     hologresHost?: string;
     hologresPort?: number;
@@ -81,6 +84,8 @@ export function getDefaultModelForProvider(provider: string): string {
             return 'gemini-embedding-001';
         case 'Ollama':
             return 'nomic-embed-text';
+        case 'DashScope':
+            return 'text-embedding-v4';
         default:
             return 'text-embedding-3-small';
     }
@@ -97,6 +102,7 @@ export function getEmbeddingModelForProvider(provider: string): string {
         case 'OpenAI':
         case 'VoyageAI':
         case 'Gemini':
+        case 'DashScope':
         default:
             // For all other providers, use EMBEDDING_MODEL or default
             const selectedModel = envManager.get('EMBEDDING_MODEL') || getDefaultModelForProvider(provider);
@@ -120,7 +126,7 @@ export function createMcpConfig(): ContextMcpConfig {
         name: envManager.get('MCP_SERVER_NAME') || "Context MCP Server",
         version: envManager.get('MCP_SERVER_VERSION') || "1.0.0",
         // Embedding provider configuration
-        embeddingProvider: (envManager.get('EMBEDDING_PROVIDER') as 'OpenAI' | 'VoyageAI' | 'Gemini' | 'Ollama') || 'OpenAI',
+        embeddingProvider: (envManager.get('EMBEDDING_PROVIDER') as 'OpenAI' | 'VoyageAI' | 'Gemini' | 'Ollama' | 'DashScope') || 'OpenAI',
         embeddingModel: getEmbeddingModelForProvider(envManager.get('EMBEDDING_PROVIDER') || 'OpenAI'),
         // Provider-specific API keys
         openaiApiKey: envManager.get('OPENAI_API_KEY'),
@@ -131,6 +137,9 @@ export function createMcpConfig(): ContextMcpConfig {
         // Ollama configuration
         ollamaModel: envManager.get('OLLAMA_MODEL'),
         ollamaHost: envManager.get('OLLAMA_HOST'),
+        // DashScope configuration
+        dashscopeApiKey: envManager.get('DASHSCOPE_API_KEY'),
+        dashscopeBaseUrl: envManager.get('DASHSCOPE_BASE_URL'),
         // Hologres configuration
         hologresHost: envManager.get('HOLOGRES_HOST'),
         hologresPort: envManager.get('HOLOGRES_PORT') ? parseInt(envManager.get('HOLOGRES_PORT')!, 10) : undefined,
@@ -176,6 +185,12 @@ export function logConfigurationSummary(config: ContextMcpConfig): void {
             console.log(`[MCP]   Ollama Host: ${config.ollamaHost || 'http://127.0.0.1:11434'}`);
             console.log(`[MCP]   Ollama Model: ${config.embeddingModel}`);
             break;
+        case 'DashScope':
+            console.log(`[MCP]   DashScope API Key: ${config.dashscopeApiKey ? '✅ Configured' : '❌ Missing'}`);
+            if (config.dashscopeBaseUrl) {
+                console.log(`[MCP]   DashScope Base URL: ${config.dashscopeBaseUrl}`);
+            }
+            break;
     }
 
     console.log(`[MCP] 🔧 Initializing server components...`);
@@ -215,7 +230,7 @@ Environment Variables:
   MCP_SERVER_VERSION      Server version
   
   Embedding Provider Configuration:
-  EMBEDDING_PROVIDER      Embedding provider: OpenAI, VoyageAI, Gemini, Ollama (default: OpenAI)
+  EMBEDDING_PROVIDER      Embedding provider: OpenAI, VoyageAI, Gemini, Ollama, DashScope (default: OpenAI)
   EMBEDDING_MODEL         Embedding model name (works for all providers)
   
   Provider-specific API Keys:
@@ -228,7 +243,11 @@ Environment Variables:
   Ollama Configuration:
   OLLAMA_HOST             Ollama server host (default: http://127.0.0.1:11434)
   OLLAMA_MODEL            Ollama model name (alternative to EMBEDDING_MODEL for Ollama)
-  
+
+  DashScope Configuration:
+  DASHSCOPE_API_KEY       DashScope (阿里云百炼) API key (required for DashScope provider)
+  DASHSCOPE_BASE_URL      DashScope API base URL (optional, default: https://dashscope.aliyuncs.com/compatible-mode/v1)
+
   Hologres Configuration:
   HOLOGRES_HOST           Hologres instance hostname (required)
   HOLOGRES_PORT           Hologres instance port (default: 80)
@@ -248,5 +267,8 @@ Examples:
   
   # Start MCP server with Ollama (local embedding)
   EMBEDDING_PROVIDER=Ollama OLLAMA_MODEL=mxbai-embed-large HOLOGRES_HOST=host HOLOGRES_DATABASE=mydb HOLOGRES_USER=user HOLOGRES_PASSWORD=pass npx code-context-mcp-hologres@latest
+
+  # Start MCP server with DashScope (阿里云百炼)
+  EMBEDDING_PROVIDER=DashScope DASHSCOPE_API_KEY=sk-xxx EMBEDDING_MODEL=text-embedding-v4 HOLOGRES_HOST=host HOLOGRES_DATABASE=mydb HOLOGRES_USER=user HOLOGRES_PASSWORD=pass npx code-context-mcp-hologres@latest
         `);
 } 

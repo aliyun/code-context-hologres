@@ -18,7 +18,7 @@ Model Context Protocol (MCP) allows you to integrate Code Context with your favo
 
 Before using the MCP server, make sure you have:
 
-- API key for your chosen embedding provider (OpenAI, VoyageAI, Gemini, or Ollama setup)
+- API key for your chosen embedding provider (OpenAI, VoyageAI, Gemini, Ollama, or DashScope setup)
 - Hologres vector database instance
 
 > 💡 **Setup Help:** See the [main project setup guide](../../README.md#-quick-start) for detailed installation instructions.
@@ -32,7 +32,7 @@ Code Context MCP supports multiple embedding providers. Choose the one that best
 > 📋 **Quick Reference**: For a complete list of environment variables and their descriptions, see the [Environment Variables Guide](../../docs/getting-started/environment-variables.md).
 
 ```bash
-# Supported providers: OpenAI, VoyageAI, Gemini, Ollama
+# Supported providers: OpenAI, VoyageAI, Gemini, Ollama, DashScope
 EMBEDDING_PROVIDER=OpenAI
 ```
 
@@ -77,6 +77,19 @@ EMBEDDING_MODEL=gemini-embedding-001
 EMBEDDING_MODEL=nomic-embed-text
 OLLAMA_HOST=http://127.0.0.1:11434
 ```
+
+</details>
+
+<details>
+<summary><strong>5. DashScope Configuration (阿里云百炼)</strong></summary>
+
+```bash
+DASHSCOPE_API_KEY=sk-your-dashscope-api-key
+EMBEDDING_MODEL=text-embedding-v4
+```
+
+**Available Models:**
+See `getSupportedModels` in [`dashscope-embedding.ts`](../core/src/embedding/dashscope-embedding.ts) for the full list.
 
 </details>
 

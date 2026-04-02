@@ -7,6 +7,7 @@
 
 import { HologresVectorDatabase, HologresConfig } from '../../vectordb/hologres-vectordb';
 import { OpenAIEmbedding, OpenAIEmbeddingConfig } from '../../embedding/openai-embedding';
+import { DashScopeEmbedding, DashScopeEmbeddingConfig } from '../../embedding/dashscope-embedding';
 import { Context, ContextConfig } from '../../context';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -86,6 +87,32 @@ export function skipIfNoEnv(): void {
  */
 export function isEnvConfigured(): boolean {
     return !!(process.env.HOLOGRES_HOST && process.env.OPENAI_API_KEY);
+}
+
+/**
+ * Check if DashScope environment variables are available for integration tests.
+ * Call this at the beginning of DashScope-specific integration test files.
+ */
+export function skipIfNoDashScopeEnv(): void {
+    const hologresHost = process.env.HOLOGRES_HOST;
+    const dashscopeApiKey = process.env.DASHSCOPE_API_KEY;
+
+    if (!hologresHost || !dashscopeApiKey) {
+        const missing: string[] = [];
+        if (!hologresHost) missing.push('HOLOGRES_HOST');
+        if (!dashscopeApiKey) missing.push('DASHSCOPE_API_KEY');
+
+        test.skip(`Skipping DashScope integration tests: missing env vars: ${missing.join(', ')}`, () => {});
+        throw new Error(`DashScope integration test environment not configured. Missing: ${missing.join(', ')}`);
+    }
+}
+
+/**
+ * Check if DashScope environment is configured (non-throwing version)
+ * @returns true if all required DashScope env vars are set
+ */
+export function isDashScopeEnvConfigured(): boolean {
+    return !!(process.env.HOLOGRES_HOST && process.env.DASHSCOPE_API_KEY);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -194,6 +221,68 @@ export async function createTestContext(): Promise<{ context: Context; db: Holog
     const context = new Context(config);
 
     return { context, db };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DashScope Embedding Factory
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Create a DashScopeEmbedding instance using DashScope-specific environment variables.
+ *
+ * Environment variables:
+ * - DASHSCOPE_API_KEY (required)
+ * - DASHSCOPE_BASE_URL (optional, defaults to DASHSCOPE_DEFAULT_BASE_URL)
+ * - EMBEDDING_MODEL (optional, default: text-embedding-v4)
+ *
+ * @returns Configured DashScopeEmbedding instance
+ * @throws Error if DASHSCOPE_API_KEY is not set
+ */
+export function createDashScopeEmbedding(): DashScopeEmbedding {
+    const apiKey = process.env.DASHSCOPE_API_KEY;
+
+    if (!apiKey) {
+        throw new Error('DASHSCOPE_API_KEY environment variable is required');
+    }
+
+    const config: DashScopeEmbeddingConfig = {
+        apiKey,
+        model: process.env.EMBEDDING_MODEL || 'text-embedding-v4',
+    };
+
+    if (process.env.DASHSCOPE_BASE_URL) {
+        config.baseURL = process.env.DASHSCOPE_BASE_URL;
+    }
+
+    return new DashScopeEmbedding(config);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DashScope Context Factory
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Create a complete Context instance with DashScopeEmbedding and Hologres database.
+ * Useful for end-to-end integration testing of the DashScope provider path.
+ *
+ * @returns Promise resolving to object containing Context, DashScopeEmbedding, and database
+ */
+export async function createDashScopeTestContext(): Promise<{
+    context: Context;
+    embedding: DashScopeEmbedding;
+    db: HologresVectorDatabase;
+}> {
+    const db = await createTestDB();
+    const embedding = createDashScopeEmbedding();
+
+    const config: ContextConfig = {
+        vectorDatabase: db,
+        embedding,
+    };
+
+    const context = new Context(config);
+
+    return { context, embedding, db };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

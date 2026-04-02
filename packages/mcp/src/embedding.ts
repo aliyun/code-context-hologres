@@ -1,8 +1,8 @@
-import { OpenAIEmbedding, VoyageAIEmbedding, GeminiEmbedding, OllamaEmbedding } from "code-context-core-hologres";
+import { OpenAIEmbedding, VoyageAIEmbedding, GeminiEmbedding, OllamaEmbedding, DashScopeEmbedding } from "code-context-core-hologres";
 import { ContextMcpConfig } from "./config.js";
 
 // Helper function to create embedding instance based on provider
-export function createEmbeddingInstance(config: ContextMcpConfig): OpenAIEmbedding | VoyageAIEmbedding | GeminiEmbedding | OllamaEmbedding {
+export function createEmbeddingInstance(config: ContextMcpConfig): OpenAIEmbedding | VoyageAIEmbedding | GeminiEmbedding | OllamaEmbedding | DashScopeEmbedding {
     console.log(`[EMBEDDING] Creating ${config.embeddingProvider} embedding instance...`);
 
     switch (config.embeddingProvider) {
@@ -56,6 +56,20 @@ export function createEmbeddingInstance(config: ContextMcpConfig): OpenAIEmbeddi
             });
             console.log(`[EMBEDDING] ✅ Ollama embedding instance created successfully`);
             return ollamaEmbedding;
+
+        case 'DashScope':
+            if (!config.dashscopeApiKey) {
+                console.error(`[EMBEDDING] ❌ DashScope API key is required but not provided`);
+                throw new Error('DASHSCOPE_API_KEY is required for DashScope embedding provider');
+            }
+            console.log(`[EMBEDDING] 🔧 Configuring DashScope with model: ${config.embeddingModel}`);
+            const dashscopeEmbedding = new DashScopeEmbedding({
+                apiKey: config.dashscopeApiKey,
+                model: config.embeddingModel,
+                ...(config.dashscopeBaseUrl && { baseURL: config.dashscopeBaseUrl })
+            });
+            console.log(`[EMBEDDING] ✅ DashScope embedding instance created successfully`);
+            return dashscopeEmbedding;
 
         default:
             console.error(`[EMBEDDING] ❌ Unsupported embedding provider: ${config.embeddingProvider}`);
