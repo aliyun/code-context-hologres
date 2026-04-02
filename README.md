@@ -645,8 +645,6 @@ For detailed evaluation methodology and results, see the [evaluation directory](
 
 ## 🏗️ Architecture
 
-![](assets/Architecture.png)
-
 ### 🔧 Implementation Details
 
 - 🔍 **Hybrid Code Search**: Ask questions like *"find functions that handle user authentication"* and get relevant, context-rich code instantly using advanced hybrid search (BM25 + dense vector).
