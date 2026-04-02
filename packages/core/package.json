@@ -1,7 +1,7 @@
 {
     "name": "code-context-core-hologres",
     "version": "0.1.7",
-    "description": "Core indexing engine for Claude Context",
+    "description": "Core indexing engine for Code Context Hologres",
     "main": "dist/index.js",
     "types": "dist/index.d.ts",
     "scripts": {

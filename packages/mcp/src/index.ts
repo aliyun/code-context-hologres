@@ -71,7 +71,7 @@ class ContextMcpServer {
             password: config.hologresPassword,
         });
 
-        // Initialize Claude Context
+        // Initialize Code Context Hologres
         this.context = new Context({
             embedding,
             vectorDatabase

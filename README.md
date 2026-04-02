@@ -11,17 +11,17 @@
 [![Chrome Extension - Coming Soon](https://img.shields.io/badge/Chrome_Extension-Coming_Soon-yellow.svg)]()
 </div>
 
-**Claude Context** is an MCP plugin that adds semantic code search to Claude Code and other AI coding agents, giving them deep context from your entire codebase.
+**Code Context Hologres** is an MCP plugin that adds semantic code search to Claude Code and other AI coding agents, giving them deep context from your entire codebase.
 
-🧠 **Your Entire Codebase as Context**: Claude Context uses semantic search to find all relevant code from millions of lines. No multi-round discovery needed. It brings results straight into the Claude's context.
+🧠 **Your Entire Codebase as Context**: Code Context Hologres uses semantic search to find all relevant code from millions of lines. No multi-round discovery needed. It brings results straight into the AI assistant's context.
 
-💰 **Cost-Effective for Large Codebases**: Instead of loading entire directories into Claude for every request, which can be very expensive, Claude Context efficiently stores your codebase in a vector database and only uses related code in context to keep your costs manageable.
+💰 **Cost-Effective for Large Codebases**: Instead of loading entire directories into AI assistants for every request, which can be very expensive, Code Context Hologres efficiently stores your codebase in a vector database and only uses related code in context to keep your costs manageable.
 
 ---
 
 ## 🚀 Demo
 
-Model Context Protocol (MCP) allows you to integrate Claude Context with your favorite AI coding assistants, e.g. Claude Code.
+Model Context Protocol (MCP) allows you to integrate Code Context Hologres with your favorite AI coding assistants, e.g. Claude Code.
 
 ## Quick Start
 
@@ -30,7 +30,7 @@ Model Context Protocol (MCP) allows you to integrate Claude Context with your fa
 <details>
 <summary>Set up Hologres Vector Database 👈</summary>
 
-Claude Context needs a vector database. You need a Hologres instance to store and search vectors.
+Code Context Hologres needs a vector database. You need a Hologres instance to store and search vectors.
 
 Configure the following environment variables for your Hologres instance:
 
@@ -58,11 +58,13 @@ Copy your key and use it in the configuration examples below as `your-openai-api
 
 - Node.js >= 20.0.0 and < 24.0.0
 
-> Claude Context is not compatible with Node.js 24.0.0, you need downgrade it first if your node version is greater or equal to 24.
+> Code Context Hologres is not compatible with Node.js 24.0.0, you need downgrade it first if your node version is greater or equal to 24.
 
 #### Configuration
 
-Use the command line interface to add the Claude Context MCP server:
+Use the command line interface to add the Code Context MCP server:
+
+In Claude Code
 
 ```bash
 claude mcp add code-context-hologres \
@@ -75,7 +77,27 @@ claude mcp add code-context-hologres \
   -- npx code-context-mcp-hologres@latest
 ```
 
-See the [Claude Code MCP documentation](https://docs.anthropic.com/en/docs/claude-code/mcp) for more details about MCP server management.
+In Qwen Code use Dashscope Embedding Model
+```bash
+qwen mcp add \
+    -t stdio \
+    -e EMBEDDING_PROVIDER=OpenAI \
+    -e OPENAI_API_KEY=sk-your-dashscope-api-key \
+    -e OPENAI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1 \
+    -e EMBEDDING_MODEL=text-embedding-v4 \
+    -e EMBEDDING_BATCH_SIZE=10 \
+    -e HOLOGRES_HOST=your-hologres-instance.hologres.aliyuncs.com \
+    -e HOLOGRES_PORT=80 \
+    -e HOLOGRES_DATABASE=our-database-name \
+    -e HOLOGRES_USER=your-access-id \
+    -e HOLOGRES_PASSWORD=your-access-secret \
+    code-context-hologres \
+    npx \
+    -y \
+    code-context-mcp-hologres@latest
+```
+
+See the [Code Code MCP documentation](https://docs.anthropic.com/en/docs/claude-code/mcp) for more details about MCP server management.
 
 ### Other MCP Client Configurations
 
@@ -270,7 +292,7 @@ Windsurf supports MCP configuration through a JSON file. Add the following confi
 <details>
 <summary><strong>VS Code</strong></summary>
 
-The Claude Context MCP server can be used with VS Code through MCP-compatible extensions. Add the following configuration to your VS Code MCP settings:
+The Code Context Hologres MCP server can be used with VS Code through MCP-compatible extensions. Add the following configuration to your VS Code MCP settings:
 
 ```json
 {
@@ -352,7 +374,7 @@ Cline uses a JSON configuration file to manage MCP servers. To integrate the pro
 <details>
 <summary><strong>Augment</strong></summary>
 
-To configure Claude Context MCP in Augment Code, you can use either the graphical interface or manual configuration.
+To configure Code Context Hologres MCP in Augment Code, you can use either the graphical interface or manual configuration.
 
 #### **A. Using the Augment Code UI**
 
@@ -370,7 +392,7 @@ To configure Claude Context MCP in Augment Code, you can use either the graphica
    npx code-context-mcp-hologres@latest
    ```
 
-6. Name the MCP: **Claude Context**.
+6. Name the MCP: **Code Context Hologres**.
 
 7. Click the **Add** button.
 
@@ -445,7 +467,7 @@ Zencoder offers support for MCP tools and servers in both its JetBrains and VS C
 1. Go to the Zencoder menu (...)
 2. From the dropdown menu, select `Tools`
 3. Click on the `Add Custom MCP`
-4. Add the name (i.e. `Claude Context` and server configuration from below, and make sure to hit the `Install` button
+4. Add the name (i.e. `Code Context Hologres`) and server configuration from below, and make sure to hit the `Install` button
 
 ```json
 {
@@ -552,7 +574,7 @@ Get the current indexing status of a codebase. Shows progress percentage for act
 
 ## 📊 Evaluation
 
-Our controlled evaluation demonstrates that Claude Context MCP achieves ~40% token reduction under the condition of equivalent retrieval quality. This translates to significant cost and time savings in production environments. This also means that, under the constraint of limited token context length, using Claude Context yields better retrieval and answer results.
+Our controlled evaluation demonstrates that Code Context Hologres MCP achieves ~40% token reduction under the condition of equivalent retrieval quality. This translates to significant cost and time savings in production environments. This also means that, under the constraint of limited token context length, using Code Context Hologres yields better retrieval and answer results.
 
 ![MCP Efficiency Analysis](assets/mcp_efficiency_analysis_chart.png)
 
@@ -575,7 +597,7 @@ For detailed evaluation methodology and results, see the [evaluation directory](
 
 ### Core Components
 
-Claude Context is a monorepo containing three main packages:
+Code Context Hologres is a monorepo containing three main packages:
 
 - **`code-context-core-hologres`**: Core indexing engine with embedding and vector database integration
 - **VSCode Extension**: ⚠️ *Coming Soon* - Semantic Code Search extension for Visual Studio Code
@@ -594,7 +616,7 @@ Claude Context is a monorepo containing three main packages:
 
 ## 📦 Other Ways to Use Code Context
 
-While MCP is the recommended way to use Claude Context with AI assistants, you can also use it directly or through the VSCode extension.
+While MCP is the recommended way to use Code Context Hologres with AI assistants, you can also use it directly or through the VSCode extension.
 
 ### Build Applications with Core Package
 
@@ -641,7 +663,7 @@ results.forEach(result => {
 
 ### VSCode Extension
 
-Integrates Claude Context directly into your IDE. Provides an intuitive interface for semantic code search and navigation.
+Integrates Code Context Hologres directly into your IDE. Provides an intuitive interface for semantic code search and navigation.
 
 1. **Manual Search**:
     - Open Extensions view in VSCode (Ctrl+Shift+X or Cmd+Shift+X on Mac)

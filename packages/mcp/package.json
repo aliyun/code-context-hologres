@@ -1,7 +1,7 @@
 {
     "name": "code-context-mcp-hologres",
     "version": "0.1.7",
-    "description": "Model Context Protocol integration for Claude Context",
+    "description": "Model Context Protocol integration for Code Context Hologres",
     "type": "module",
     "main": "dist/index.js",
     "types": "dist/index.d.ts",
