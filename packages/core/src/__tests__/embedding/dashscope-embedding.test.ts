@@ -309,4 +309,195 @@ describe('DashScopeEmbedding', () => {
             expect(DASHSCOPE_DEFAULT_BASE_URL).toBe('https://dashscope.aliyuncs.com/compatible-mode/v1');
         });
     });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Additional Edge Cases
+    // ─────────────────────────────────────────────────────────────────────────
+
+    describe('embedBatch boundary chunking', () => {
+        it('should handle exactly 10 items (v4 boundary, no chunking needed)', async () => {
+            // super.embedBatch calls detectDimension (1 mock) then batch (1 mock)
+            mockCreate
+                .mockResolvedValueOnce({
+                    data: [{ embedding: Array(1024).fill(0.1), index: 0 }]
+                })
+                .mockResolvedValueOnce({
+                    data: Array(10).fill(null).map((_, i) => ({
+                        embedding: Array(1024).fill(0.1),
+                        index: i
+                    }))
+                });
+
+            const config: DashScopeEmbeddingConfig = {
+                model: 'text-embedding-v4',
+                apiKey: 'sk-test-key'
+            };
+            const embedding = new DashScopeEmbedding(config);
+
+            const texts = Array(10).fill('boundary test');
+            const results = await embedding.embedBatch(texts);
+
+            expect(results).toHaveLength(10);
+            results.forEach((r) => {
+                expect(r.vector.length).toBe(1024);
+            });
+        });
+
+        it('should handle exactly 20 items (v4, should chunk into 2 batches)', async () => {
+            // Chunk 1 (10 items): detectDimension + batch
+            // Chunk 2 (10 items): detectDimension + batch
+            mockCreate
+                .mockResolvedValueOnce({
+                    data: [{ embedding: Array(1024).fill(0.1), index: 0 }]
+                })
+                .mockResolvedValueOnce({
+                    data: Array(10).fill(null).map((_, i) => ({
+                        embedding: Array(1024).fill(0.1),
+                        index: i
+                    }))
+                })
+                .mockResolvedValueOnce({
+                    data: [{ embedding: Array(1024).fill(0.1), index: 0 }]
+                })
+                .mockResolvedValueOnce({
+                    data: Array(10).fill(null).map((_, i) => ({
+                        embedding: Array(1024).fill(0.2),
+                        index: i
+                    }))
+                });
+
+            const config: DashScopeEmbeddingConfig = {
+                model: 'text-embedding-v4',
+                apiKey: 'sk-test-key'
+            };
+            const embedding = new DashScopeEmbedding(config);
+
+            const texts = Array(20).fill('chunking test');
+            const results = await embedding.embedBatch(texts);
+
+            expect(results).toHaveLength(20);
+        });
+
+        it('should use batch size 25 for non-v4 models', async () => {
+            // v2 model with 15 items (≤ 25, no chunking)
+            // super.embedBatch calls detectDimension + batch
+            mockCreate
+                .mockResolvedValueOnce({
+                    data: [{ embedding: Array(1536).fill(0.1), index: 0 }]
+                })
+                .mockResolvedValueOnce({
+                    data: Array(15).fill(null).map((_, i) => ({
+                        embedding: Array(1536).fill(0.1),
+                        index: i
+                    }))
+                });
+
+            const config: DashScopeEmbeddingConfig = {
+                model: 'text-embedding-v2',
+                apiKey: 'sk-test-key'
+            };
+            const embedding = new DashScopeEmbedding(config);
+
+            const texts = Array(15).fill('v2 test');
+            const results = await embedding.embedBatch(texts);
+
+            expect(results).toHaveLength(15);
+        });
+
+        it('should chunk v3 model batches exceeding 25', async () => {
+            // v3 with 30 items: 25 + 5
+            // Chunk 1 (25 items): detectDimension + batch
+            // Chunk 2 (5 items): detectDimension + batch
+            mockCreate
+                .mockResolvedValueOnce({
+                    data: [{ embedding: Array(1024).fill(0.1), index: 0 }]
+                })
+                .mockResolvedValueOnce({
+                    data: Array(25).fill(null).map((_, i) => ({
+                        embedding: Array(1024).fill(0.1),
+                        index: i
+                    }))
+                })
+                .mockResolvedValueOnce({
+                    data: [{ embedding: Array(1024).fill(0.1), index: 0 }]
+                })
+                .mockResolvedValueOnce({
+                    data: Array(5).fill(null).map((_, i) => ({
+                        embedding: Array(1024).fill(0.2),
+                        index: i
+                    }))
+                });
+
+            const config: DashScopeEmbeddingConfig = {
+                model: 'text-embedding-v3',
+                apiKey: 'sk-test-key'
+            };
+            const embedding = new DashScopeEmbedding(config);
+
+            const texts = Array(30).fill('v3 chunking test');
+            const results = await embedding.embedBatch(texts);
+
+            expect(results).toHaveLength(30);
+        });
+    });
+
+    describe('setModel edge cases', () => {
+        it('should fall back gracefully for unknown model', async () => {
+            const config: DashScopeEmbeddingConfig = {
+                model: 'text-embedding-v4',
+                apiKey: 'sk-test-key'
+            };
+            const embedding = new DashScopeEmbedding(config);
+
+            // Switch to an unknown model
+            await embedding.setModel('unknown-future-model');
+
+            // Provider should still be DashScope
+            expect(embedding.getProvider()).toBe('DashScope');
+            // Dimension should remain the previously set value (not crash)
+            expect(embedding.getDimension()).toBeGreaterThan(0);
+        });
+    });
+
+    describe('embed error handling', () => {
+        it('should propagate API errors from embed', async () => {
+            mockCreate.mockRejectedValue(new Error('DashScope API error: rate limit exceeded'));
+
+            const config: DashScopeEmbeddingConfig = {
+                model: 'text-embedding-v4',
+                apiKey: 'sk-test-key'
+            };
+            const embedding = new DashScopeEmbedding(config);
+
+            await expect(embedding.embed('test')).rejects.toThrow('DashScope API error');
+        });
+
+        it('should propagate API errors from embedBatch', async () => {
+            mockCreate.mockRejectedValue(new Error('DashScope API error: invalid api key'));
+
+            const config: DashScopeEmbeddingConfig = {
+                model: 'text-embedding-v4',
+                apiKey: 'sk-test-key'
+            };
+            const embedding = new DashScopeEmbedding(config);
+
+            await expect(embedding.embedBatch(['test'])).rejects.toThrow('DashScope API error');
+        });
+    });
+
+    describe('getConfig immutability', () => {
+        it('should not reflect external mutations to returned config', () => {
+            const config: DashScopeEmbeddingConfig = {
+                model: 'text-embedding-v4',
+                apiKey: 'sk-test-key'
+            };
+            const embedding = new DashScopeEmbedding(config);
+
+            const returnedConfig = embedding.getConfig();
+            returnedConfig.model = 'mutated-model';
+
+            // Original config should be unchanged
+            expect(embedding.getConfig().model).toBe('text-embedding-v4');
+        });
+    });
 });
